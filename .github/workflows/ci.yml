@@ -10,7 +10,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: ./
         with:
-          sdk-version: ${{ matrix.version }}
+          version: ${{ matrix.version }}
       - shell: cmd
         env:
           SDK_REQUEST: ${{ matrix.version }}

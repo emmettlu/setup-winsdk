@@ -28,8 +28,8 @@ function findKit(root, request) {
 
 function main() {
   if (process.platform !== 'win32') throw Error('A Windows runner is required');
-  const request = process.env['INPUT_SDK-VERSION'] || 'auto';
-  if (request !== 'auto' && !/^10\.0\.\d+\.0$/.test(request)) throw Error('Invalid sdk-version: ' + request);
+  const request = process.env.INPUT_VERSION || 'auto';
+  if (request !== 'auto' && !/^10\.0\.\d+\.0$/.test(request)) throw Error('Invalid version: ' + request);
   let root = kitRoot();
   let version = findKit(root, request);
   if (!version) {
