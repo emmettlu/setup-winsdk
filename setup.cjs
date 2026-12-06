@@ -14,33 +14,30 @@ function kitRoot() {
   }
 }
 
-function findKit(root, request) {
-  const include = path.join(root, 'Include');
-  if (!fs.existsSync(include)) return;
-  return fs.readdirSync(include)
-    .filter(v => /^10\.0\.\d+\.0$/.test(v) && (request === 'auto' || request === v))
-    .sort((a, b) => Number(b.split('.')[2]) - Number(a.split('.')[2]))
-    .find(v => [
-      'Include/' + v + '/um/windows.h', 'Include/' + v + '/shared/sdkddkver.h',
-      'Include/' + v + '/ucrt/stdio.h', 'Lib/' + v + '/um/x64/kernel32.lib',
-      'Lib/' + v + '/ucrt/x64/ucrt.lib', 'bin/' + v + '/x64/rc.exe'
-    ].every(file => fs.existsSync(path.join(root, file))));
+function findKit(root, v) {
+  const files = [
+    'Include/' + v + '/um/windows.h', 'Include/' + v + '/shared/sdkddkver.h',
+    'Include/' + v + '/ucrt/stdio.h', 'Lib/' + v + '/um/x64/kernel32.lib',
+    'Lib/' + v + '/ucrt/x64/ucrt.lib', 'bin/' + v + '/x64/rc.exe'
+  ];
+  if (files.every(file => fs.existsSync(path.join(root, file)))) return v;
 }
 
 function main() {
+  const request = process.env.INPUT_VERSION;
+  if (!request) throw Error('version is required (for example 10.0.22621.0).');
+  if (!/^10\.0\.\d+\.0$/.test(request)) throw Error('Invalid version: ' + request);
   if (process.platform !== 'win32') throw Error('A Windows runner is required');
-  const request = process.env.INPUT_VERSION || 'auto';
-  if (request !== 'auto' && !/^10\.0\.\d+\.0$/.test(request)) throw Error('Invalid version: ' + request);
   let root = kitRoot();
   let version = findKit(root, request);
   if (!version) {
-    const build = request === 'auto' ? '10.0.26100' : request.slice(0, -2);
+    const build = request.slice(0, -2);
     console.log('Installing Windows SDK ' + build);
     execFileSync('winget.exe', ['install', '--exact', '--id', 'Microsoft.WindowsSDK.' + build,
       '--source', 'winget', '--silent', '--accept-package-agreements', '--accept-source-agreements',
       '--disable-interactivity'], { stdio: 'inherit' });
     root = kitRoot();
-    version = findKit(root, build + '.0');
+    version = findKit(root, request);
     if (!version) throw Error('Cannot locate a complete x64 SDK after installation');
   }
 
