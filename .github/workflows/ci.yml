@@ -16,6 +16,5 @@ jobs:
           SDK_REQUEST: ${{ matrix.version }}
         run: |
           if not "%WindowsSDKVersion%"=="%SDK_REQUEST%\" exit /b 1
-          echo 1 RCDATA { 42 } > smoke.rc
-          rc /nologo /fo smoke.res smoke.rc || exit /b 1
+          rc /nologo /fo smoke.res tests\smoke.rc || exit /b 1
           if not exist "%WindowsSdkDir%Lib\%WindowsSDKVersion%um\x64\kernel32.lib" exit /b 1
