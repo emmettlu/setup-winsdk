@@ -1,0 +1,10 @@
+name: Setup Windows SDK
+description: Activate an x64 Windows SDK, installing the requested build with WinGet if needed.
+author: emmett
+inputs:
+  sdk-version:
+    description: Windows Kit directory version (for example 10.0.22621.0), or auto for the newest installed build.
+    default: auto
+runs:
+  using: node24
+  main: setup.cjs

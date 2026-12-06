@@ -1,0 +1,21 @@
+name: Verify Windows SDK
+on: [push, pull_request, workflow_dispatch]
+jobs:
+  build:
+    runs-on: windows-2022
+    strategy:
+      matrix:
+        version: [auto, '10.0.22621.0']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./
+        with:
+          sdk-version: ${{ matrix.version }}
+      - shell: cmd
+        env:
+          SDK_REQUEST: ${{ matrix.version }}
+        run: |
+          if not "%SDK_REQUEST%"=="auto" if not "%WindowsSDKVersion%"=="%SDK_REQUEST%\" exit /b 1
+          echo 1 RCDATA { 42 } > smoke.rc
+          rc /nologo /fo smoke.res smoke.rc || exit /b 1
+          if not exist "%WindowsSdkDir%Lib\%WindowsSDKVersion%um\x64\kernel32.lib" exit /b 1
